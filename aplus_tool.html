@@ -1,0 +1,1523 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>A+ 爆款复刻工具 v2</title>
+  <style>
+/* ── Reset & Base ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  background: #f0f2f5;
+  color: #1a1a2e;
+  line-height: 1.6;
+  min-height: 100vh;
+}
+
+/* ── Top Bar ── */
+.top-bar {
+  background: #fff;
+  border-bottom: 1px solid #e5e7eb;
+  padding: 14px 24px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.top-bar h1 {
+  font-size: 18px;
+  font-weight: 600;
+  color: #1a1a2e;
+}
+
+/* ── Layout: 左右分栏 ── */
+.layout {
+  display: flex;
+  gap: 0;
+  height: calc(100vh - 53px);
+}
+.panel-left {
+  width: 380px;
+  min-width: 340px;
+  flex-shrink: 0;
+  padding: 16px;
+  overflow-y: auto;
+  border-right: 1px solid #e5e7eb;
+  background: #fff;
+}
+.panel-right {
+  flex: 1;
+  padding: 20px 24px;
+  overflow-y: auto;
+  background: #f7f8fa;
+}
+
+/* ── Card ── */
+.card {
+  background: #fff;
+  border-radius: 10px;
+  padding: 16px;
+  margin-bottom: 12px;
+  border: 1px solid #f0f0f0;
+}
+.panel-left .card {
+  border: none;
+  padding: 0 0 16px;
+  margin-bottom: 0;
+  border-bottom: 1px solid #f0f0f0;
+  border-radius: 0;
+}
+.panel-left .card:last-of-type { border-bottom: none; }
+.card h2 {
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.step-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #4f46e5;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+.hint {
+  font-size: 11px;
+  color: #9ca3af;
+  font-weight: 400;
+}
+
+/* ── Upload Zone ── */
+.upload-zone {
+  border: 2px dashed #d1d5db;
+  border-radius: 8px;
+  padding: 28px 16px;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+}
+.upload-zone:hover, .upload-zone.dragover {
+  border-color: #4f46e5;
+  background: #f5f3ff;
+}
+.upload-zone.small { padding: 18px 12px; }
+.upload-placeholder { color: #9ca3af; }
+.upload-placeholder svg { margin-bottom: 4px; }
+.upload-placeholder p { font-size: 13px; }
+.upload-placeholder .link { color: #4f46e5; font-weight: 500; }
+
+/* ── Preview Row ── */
+.preview-row {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+.preview-thumb {
+  position: relative;
+  width: 56px;
+  height: 56px;
+  border-radius: 6px;
+  overflow: hidden;
+  border: 1px solid #e5e7eb;
+}
+.preview-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.preview-thumb .remove-thumb {
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: rgba(0,0,0,0.55);
+  color: #fff;
+  border: none;
+  font-size: 11px;
+  line-height: 16px;
+  text-align: center;
+  cursor: pointer;
+  display: none;
+}
+.preview-thumb:hover .remove-thumb { display: block; }
+
+/* ── Tab ── */
+.tab-bar {
+  display: flex;
+  gap: 0;
+  margin-bottom: 12px;
+  border-bottom: 1px solid #e5e7eb;
+}
+.tab {
+  padding: 6px 16px;
+  border: none;
+  background: none;
+  font-size: 13px;
+  color: #6b7280;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  transition: color 0.2s, border-color 0.2s;
+}
+.tab.active {
+  color: #4f46e5;
+  border-bottom-color: #4f46e5;
+  font-weight: 500;
+}
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+
+/* ── ASIN Row ── */
+.asin-row { display: flex; gap: 8px; }
+.asin-row input {
+  flex: 1;
+  padding: 8px 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  font-size: 13px;
+  outline: none;
+}
+.asin-row input:focus { border-color: #4f46e5; }
+
+/* ── Ref Preview ── */
+.ref-preview-container {
+  position: relative;
+  margin-top: 10px;
+  max-width: 200px;
+}
+.ref-preview-container img {
+  width: 100%;
+  border-radius: 6px;
+  border: 1px solid #e5e7eb;
+}
+.remove-btn {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: rgba(0,0,0,0.55);
+  color: #fff;
+  border: none;
+  font-size: 16px;
+  line-height: 24px;
+  text-align: center;
+  cursor: pointer;
+}
+
+/* ── Collapsible ── */
+.collapsible-header { cursor: pointer; user-select: none; }
+.chevron {
+  margin-left: auto;
+  font-size: 11px;
+  transition: transform 0.2s;
+  color: #9ca3af;
+}
+.collapsible-header.open .chevron { transform: rotate(180deg); }
+
+/* ── Form ── */
+.form-group { margin-bottom: 10px; }
+.form-group label {
+  display: block;
+  font-size: 12px;
+  font-weight: 500;
+  color: #374151;
+  margin-bottom: 3px;
+}
+.form-group input, .form-group textarea {
+  width: 100%;
+  padding: 8px 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  font-size: 13px;
+  outline: none;
+  resize: vertical;
+}
+.form-group input:focus, .form-group textarea:focus { border-color: #4f46e5; }
+
+/* ── Buttons ── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 18px;
+  border: none;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.2s, opacity 0.2s;
+  text-decoration: none;
+}
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.btn-primary { background: #4f46e5; color: #fff; }
+.btn-primary:hover:not(:disabled) { background: #4338ca; }
+.btn-secondary { background: #f3f4f6; color: #374151; }
+.btn-secondary:hover:not(:disabled) { background: #e5e7eb; }
+.btn-large { padding: 12px; font-size: 15px; font-weight: 600; }
+.btn-block { width: 100%; margin-top: 16px; border-radius: 8px; }
+
+/* ── Right Panel: Empty State ── */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  color: #9ca3af;
+  text-align: center;
+  gap: 12px;
+}
+.empty-state p { font-size: 14px; }
+.empty-state .sub { font-size: 12px; color: #c4c9d4; }
+
+/* ── Right Panel: Process Log ── */
+.process-log {
+  margin-bottom: 16px;
+}
+.process-log h3, .prompt-section h3, .result-section h3 {
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 12px;
+  color: #374151;
+}
+.log-entries {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.log-entry {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #4b5563;
+}
+.log-icon {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  margin-top: 1px;
+}
+.log-icon.pending { background: #f3f4f6; color: #9ca3af; }
+.log-icon.running { background: #eff6ff; color: #3b82f6; animation: pulse 1.5s infinite; }
+.log-icon.done { background: #f0fdf4; color: #22c55e; }
+.log-icon.error { background: #fef2f2; color: #ef4444; }
+@keyframes pulse { 0%,100% { opacity:1; } 50% { opacity:0.5; } }
+
+.log-text { flex: 1; }
+.log-time { font-size: 11px; color: #9ca3af; white-space: nowrap; }
+
+/* ── Progress bar ── */
+.progress-bar {
+  width: 100%;
+  height: 4px;
+  background: #e5e7eb;
+  border-radius: 2px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #4f46e5, #7c3aed);
+  border-radius: 2px;
+  transition: width 0.5s ease;
+}
+
+/* ── Prompt Section ── */
+.prompt-section {
+  margin-bottom: 16px;
+  background: #fff;
+  border-radius: 8px;
+  padding: 14px 16px;
+  border: 1px solid #e5e7eb;
+}
+.prompt-section h3 {
+  margin-bottom: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.prompt-content {
+  margin-top: 10px;
+  background: #f8f9fb;
+  border: 1px solid #eee;
+  border-radius: 6px;
+  padding: 12px 14px;
+  font-size: 12px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 300px;
+  overflow-y: auto;
+  font-family: "SF Mono", "Menlo", "Monaco", "Consolas", monospace;
+  color: #374151;
+}
+
+/* ── Result Section ── */
+.result-section {
+  background: #fff;
+  border-radius: 8px;
+  padding: 16px;
+  border: 1px solid #e5e7eb;
+}
+.compare-wrapper {
+  display: flex;
+  gap: 0;
+  align-items: flex-start;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  overflow: hidden;
+}
+.compare-col { flex: 1; min-width: 0; }
+.compare-label {
+  font-size: 12px;
+  font-weight: 500;
+  color: #6b7280;
+  text-align: center;
+  padding: 8px;
+  background: #f9fafb;
+  border-bottom: 1px solid #e5e7eb;
+}
+.compare-img-box {
+  overflow-y: auto;
+  max-height: 70vh;
+}
+.compare-img-box img { width: 100%; display: block; }
+.compare-divider { width: 1px; background: #e5e7eb; align-self: stretch; }
+
+.result-meta {
+  font-size: 12px;
+  color: #9ca3af;
+  text-align: center;
+  margin-top: 10px;
+}
+.result-actions {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+/* ── Status Msg ── */
+.status-msg {
+  margin-top: 8px;
+  font-size: 12px;
+  padding: 6px 10px;
+  border-radius: 5px;
+}
+.status-msg.info { background: #eff6ff; color: #1e40af; }
+.status-msg.error { background: #fef2f2; color: #991b1b; }
+.status-msg.success { background: #f0fdf4; color: #166534; }
+
+/* ── Error Toast ── */
+.error-toast {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #991b1b;
+  color: #fff;
+  padding: 10px 18px;
+  border-radius: 8px;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+  z-index: 1000;
+  max-width: 560px;
+}
+.close-toast {
+  background: none;
+  border: none;
+  color: #fff;
+  font-size: 16px;
+  cursor: pointer;
+  opacity: 0.7;
+}
+.close-toast:hover { opacity: 1; }
+
+/* ── Version Badge ── */
+.version-badge {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 10px;
+  background: #ede9fe;
+  color: #4f46e5;
+  font-size: 12px;
+  font-weight: 600;
+  vertical-align: middle;
+  margin-left: 4px;
+}
+
+/* ── Micro Hint ── */
+.micro-hint {
+  font-size: 11px;
+  color: #9ca3af;
+  margin-top: 4px;
+}
+
+/* ── Generation Params ── */
+.param-row {
+  display: flex;
+  gap: 20px;
+}
+.param-group {
+  flex: 1;
+}
+.param-group > label {
+  display: block;
+  font-size: 12px;
+  font-weight: 500;
+  color: #374151;
+  margin-bottom: 6px;
+}
+.radio-group {
+  display: flex;
+  gap: 0;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  overflow: hidden;
+}
+.radio-label {
+  flex: 1;
+  text-align: center;
+  padding: 6px 0;
+  font-size: 13px;
+  color: #6b7280;
+  cursor: pointer;
+  border-right: 1px solid #d1d5db;
+  transition: background 0.15s, color 0.15s;
+  position: relative;
+}
+.radio-label:last-child { border-right: none; }
+.radio-label input[type="radio"] {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+.radio-label:has(input:checked) {
+  background: #4f46e5;
+  color: #fff;
+  font-weight: 500;
+}
+
+/* ── Search Results ── */
+.search-results {
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 320px;
+  overflow-y: auto;
+}
+.search-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  background: #fafafa;
+  transition: border-color 0.15s;
+}
+.search-item:hover { border-color: #4f46e5; }
+.search-item img {
+  width: 48px;
+  height: 48px;
+  border-radius: 6px;
+  object-fit: cover;
+  flex-shrink: 0;
+  border: 1px solid #e5e7eb;
+}
+.search-item-info {
+  flex: 1;
+  min-width: 0;
+}
+.search-item-title {
+  font-size: 12px;
+  font-weight: 500;
+  color: #1a1a2e;
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.search-raw {
+  font-size: 11px;
+  color: #9ca3af;
+  margin-top: 2px;
+}
+.btn-small {
+  padding: 4px 12px;
+  font-size: 12px;
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+
+/* ── Split Section ── */
+.split-section {
+  margin-top: 16px;
+  background: #fff;
+  border-radius: 8px;
+  padding: 16px;
+  border: 1px solid #e5e7eb;
+}
+.split-section h3 {
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 12px;
+  color: #374151;
+}
+.split-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 10px;
+}
+.split-card {
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #fafafa;
+  transition: box-shadow 0.15s;
+}
+.split-card:hover { box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+.split-card img {
+  width: 100%;
+  display: block;
+}
+.split-card-footer {
+  padding: 6px 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid #e5e7eb;
+}
+.split-card-footer span {
+  font-size: 11px;
+  color: #9ca3af;
+}
+.split-card-footer a {
+  font-size: 11px;
+  color: #4f46e5;
+  text-decoration: none;
+  font-weight: 500;
+}
+.split-card-footer a:hover { text-decoration: underline; }
+
+/* ── Utility ── */
+.hidden { display: none !important; }
+
+/* ── Loading spinner ── */
+.btn.loading { position: relative; color: transparent; }
+.btn.loading::after {
+  content: "";
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  border: 2px solid #fff;
+  border-top-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.6s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ── Responsive ── */
+@media (max-width: 768px) {
+  .layout { flex-direction: column; height: auto; }
+  .panel-left { width: 100%; min-width: 0; border-right: none; border-bottom: 1px solid #e5e7eb; }
+  .panel-right { min-height: 60vh; }
+}
+
+  </style>
+</head>
+<body>
+  <header class="top-bar">
+    <h1>A+ 爆款复刻工具 <span class="version-badge">v2</span></h1>
+  </header>
+
+  <div class="layout">
+    <!-- ════ 左侧：输入面板 ════ -->
+    <aside class="panel-left">
+
+      <!-- 商品A白底图 -->
+      <section class="card">
+        <h2><span class="step-badge">1</span> 商品A 白底图 <span class="hint">1-6 张</span></h2>
+        <div class="upload-zone" id="productDropZone">
+          <input type="file" id="productInput" multiple accept="image/*" hidden>
+          <div class="upload-placeholder">
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
+            <p>拖拽或 <span class="link">点击上传</span></p>
+          </div>
+        </div>
+        <div class="preview-row" id="productPreviews"></div>
+      </section>
+
+      <!-- 参考A+版式 -->
+      <section class="card">
+        <h2><span class="step-badge">2</span> 参考 A+ 版式 <span class="hint">最多 10 张</span></h2>
+        <div class="tab-bar">
+          <button class="tab active" data-tab="asin">输入 ASIN</button>
+          <button class="tab" data-tab="upload">直接上传</button>
+          <button class="tab" data-tab="search">搜索竞品</button>
+        </div>
+        <!-- ASIN 面板 -->
+        <div class="tab-panel active" id="panel-asin">
+          <div class="asin-row">
+            <input type="text" id="asinInput" placeholder="支持多个ASIN，用逗号分隔" spellcheck="false">
+            <button id="fetchBtn" class="btn btn-secondary">获取</button>
+          </div>
+          <p class="micro-hint">例如 B0DX214GFB 或 B0DX214GFB, B09XYZ1234</p>
+          <div id="fetchStatus" class="status-msg hidden"></div>
+        </div>
+        <!-- 直接上传面板 -->
+        <div class="tab-panel" id="panel-upload">
+          <div class="upload-zone small" id="refDropZone">
+            <input type="file" id="refInput" multiple accept="image/*" hidden>
+            <div class="upload-placeholder">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
+              <p>拖拽或 <span class="link">点击上传</span>（最多10张）</p>
+            </div>
+          </div>
+          <div class="preview-row" id="refPreviews"></div>
+        </div>
+        <!-- 搜索竞品面板 -->
+        <div class="tab-panel" id="panel-search">
+          <div class="asin-row">
+            <input type="text" id="searchKeyword" placeholder="输入品类关键词（英文）" spellcheck="false">
+            <button id="searchBtn" class="btn btn-secondary">搜索</button>
+          </div>
+          <p class="micro-hint">例如 wireless bluetooth earbuds</p>
+          <div id="searchStatus" class="status-msg hidden"></div>
+          <div id="searchResults" class="search-results hidden"></div>
+        </div>
+        <!-- 参考图预览 -->
+        <div class="ref-preview-container hidden" id="refPreviewContainer">
+          <img id="refPreviewImg" alt="参考版式预览">
+          <button class="remove-btn" id="removeRef" title="移除">&times;</button>
+        </div>
+      </section>
+
+      <!-- 生成参数 -->
+      <section class="card">
+        <h2><span class="step-badge">3</span> 生成参数</h2>
+        <div class="param-row">
+          <div class="param-group">
+            <label>复刻相似度</label>
+            <div class="radio-group">
+              <label class="radio-label"><input type="radio" name="similarity" value="low"> <span>低</span></label>
+              <label class="radio-label"><input type="radio" name="similarity" value="medium"> <span>中</span></label>
+              <label class="radio-label"><input type="radio" name="similarity" value="high" checked> <span>高</span></label>
+            </div>
+            <p class="micro-hint">低=灵感参考 中=借鉴结构 高=精确复刻</p>
+          </div>
+          <div class="param-group">
+            <label>输出分辨率</label>
+            <div class="radio-group">
+              <label class="radio-label"><input type="radio" name="resolution" value="2K" checked> <span>2K</span></label>
+              <label class="radio-label"><input type="radio" name="resolution" value="4K"> <span>4K</span></label>
+            </div>
+            <p class="micro-hint">4K 更清晰但生成更慢</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 商品信息（选填） -->
+      <section class="card">
+        <h2 class="collapsible-header" id="optionalToggle">
+          <span class="step-badge">4</span> 商品信息 <span class="hint">选填</span>
+          <span class="chevron">&#9660;</span>
+        </h2>
+        <div class="collapsible-body hidden" id="optionalBody">
+          <div class="form-group">
+            <label for="productName">商品名称</label>
+            <input type="text" id="productName" placeholder="例如：Vintage Brown Leather Office Chair">
+          </div>
+          <div class="form-group">
+            <label for="sellingPoints">核心卖点</label>
+            <textarea id="sellingPoints" rows="3" placeholder="例如：人体工学设计，PU皮革，静音万向轮"></textarea>
+          </div>
+        </div>
+      </section>
+
+      <button id="generateBtn" class="btn btn-primary btn-large btn-block" disabled>开始生成</button>
+    </aside>
+
+    <!-- ════ 右侧：过程 & 结果 ════ -->
+    <main class="panel-right">
+
+      <!-- 空状态提示 -->
+      <div class="empty-state" id="emptyState">
+        <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#d1d5db" stroke-width="1">
+          <rect x="3" y="3" width="18" height="18" rx="2"/>
+          <circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/>
+        </svg>
+        <p>上传商品图和参考版式后，点击"开始生成"</p>
+        <p class="sub">生成过程和结果将在此处显示</p>
+      </div>
+
+      <!-- 过程日志 -->
+      <div class="process-log hidden" id="processLog">
+        <h3>生成过程</h3>
+        <div class="log-entries" id="logEntries"></div>
+        <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+      </div>
+
+      <!-- 提示词展示 -->
+      <div class="prompt-section hidden" id="promptSection">
+        <h3 class="collapsible-header" id="promptToggle">
+          生图提示词
+          <span class="chevron open">&#9660;</span>
+        </h3>
+        <pre class="prompt-content" id="promptContent"></pre>
+      </div>
+
+      <!-- 对比结果 -->
+      <div class="result-section hidden" id="resultSection">
+        <h3>结果对比</h3>
+        <div class="compare-wrapper">
+          <div class="compare-col">
+            <div class="compare-label">原版 A+ 参考</div>
+            <div class="compare-img-box" id="refBox">
+              <img id="resultRefImg" alt="原版参考">
+            </div>
+          </div>
+          <div class="compare-divider"></div>
+          <div class="compare-col">
+            <div class="compare-label">AI 生成 A+</div>
+            <div class="compare-img-box" id="genBox">
+              <img id="resultGenImg" alt="生成结果">
+            </div>
+          </div>
+        </div>
+        <div class="result-meta" id="resultMeta"></div>
+        <div class="result-actions">
+          <a id="downloadBtn" class="btn btn-primary" download="generated_aplus.jpg">下载完整图</a>
+          <button id="splitDownloadBtn" class="btn btn-primary">切分下载 ZIP</button>
+          <button id="regenerateBtn" class="btn btn-secondary">重新生成</button>
+        </div>
+      </div>
+
+      <!-- 切割结果 -->
+      <div class="split-section hidden" id="splitSection">
+        <h3>切割后的独立图片</h3>
+        <div class="split-grid" id="splitGrid"></div>
+      </div>
+    </main>
+  </div>
+
+  <!-- 错误提示 -->
+  <div class="error-toast hidden" id="errorToast">
+    <span id="errorMsg"></span>
+    <button class="close-toast" id="closeToast">&times;</button>
+  </div>
+
+  <script>
+/* ── A+ 爆款复刻工具 v2 - 前端逻辑 ── */
+
+// ── State ──
+let productFiles = [];
+let referenceFiles = [];   // 多参考图（直接上传模式）
+let referenceUrl = null;   // ASIN获取后的拼接图URL
+let metaUrl = null;        // 拼接元数据URL（用于切割）
+
+// ── DOM ──
+const $ = (sel) => document.querySelector(sel);
+const $$ = (sel) => document.querySelectorAll(sel);
+
+// ── Tab 切换（支持3个tab: asin / upload / search）──
+$$(".tab").forEach((tab) => {
+  tab.addEventListener("click", () => {
+    $$(".tab").forEach((t) => t.classList.remove("active"));
+    $$(".tab-panel").forEach((p) => p.classList.remove("active"));
+    tab.classList.add("active");
+    $(`#panel-${tab.dataset.tab}`).classList.add("active");
+  });
+});
+
+// ── 折叠面板 ──
+$("#optionalToggle").addEventListener("click", () => {
+  $("#optionalBody").classList.toggle("hidden");
+  $("#optionalToggle").classList.toggle("open");
+});
+
+$("#promptToggle").addEventListener("click", () => {
+  $("#promptContent").classList.toggle("hidden");
+  $("#promptToggle").classList.toggle("open");
+});
+
+// ── 拖拽上传工具函数 ──
+function setupDropZone(zone, input, onFiles) {
+  zone.addEventListener("click", () => input.click());
+  zone.addEventListener("dragover", (e) => { e.preventDefault(); zone.classList.add("dragover"); });
+  zone.addEventListener("dragleave", () => zone.classList.remove("dragover"));
+  zone.addEventListener("drop", (e) => {
+    e.preventDefault();
+    zone.classList.remove("dragover");
+    onFiles([...e.dataTransfer.files].filter((f) => f.type.startsWith("image/")));
+  });
+  input.addEventListener("change", () => { onFiles([...input.files]); input.value = ""; });
+}
+
+// ══════════════════════════════════════════
+// ── 商品A 图片上传（最多6张）──
+// ══════════════════════════════════════════
+setupDropZone($("#productDropZone"), $("#productInput"), (files) => {
+  const toAdd = files.slice(0, 6 - productFiles.length);
+  productFiles.push(...toAdd);
+  renderProductPreviews();
+  checkReady();
+});
+
+function renderProductPreviews() {
+  const el = $("#productPreviews");
+  el.innerHTML = "";
+  productFiles.forEach((file, idx) => {
+    const thumb = document.createElement("div");
+    thumb.className = "preview-thumb";
+    const img = document.createElement("img");
+    img.src = URL.createObjectURL(file);
+    const btn = document.createElement("button");
+    btn.className = "remove-thumb";
+    btn.textContent = "\u00d7";
+    btn.onclick = (e) => { e.stopPropagation(); productFiles.splice(idx, 1); renderProductPreviews(); checkReady(); };
+    thumb.append(img, btn);
+    el.appendChild(thumb);
+  });
+}
+
+// ══════════════════════════════════════════
+// ── 参考图上传（最多10张，直接上传模式）──
+// ══════════════════════════════════════════
+setupDropZone($("#refDropZone"), $("#refInput"), (files) => {
+  const toAdd = files.slice(0, 10 - referenceFiles.length);
+  referenceFiles.push(...toAdd);
+  referenceUrl = null;
+  metaUrl = null;
+  renderRefPreviews();
+  // 隐藏ASIN预览（如果有）
+  $("#refPreviewContainer").classList.add("hidden");
+  checkReady();
+});
+
+function renderRefPreviews() {
+  const el = $("#refPreviews");
+  el.innerHTML = "";
+  referenceFiles.forEach((file, idx) => {
+    const thumb = document.createElement("div");
+    thumb.className = "preview-thumb";
+    const img = document.createElement("img");
+    img.src = URL.createObjectURL(file);
+    const btn = document.createElement("button");
+    btn.className = "remove-thumb";
+    btn.textContent = "\u00d7";
+    btn.onclick = (e) => {
+      e.stopPropagation();
+      referenceFiles.splice(idx, 1);
+      renderRefPreviews();
+      checkReady();
+    };
+    thumb.append(img, btn);
+    el.appendChild(thumb);
+  });
+}
+
+// ── ASIN 模式下的参考图预览 ──
+$("#removeRef").addEventListener("click", () => {
+  referenceUrl = null;
+  metaUrl = null;
+  $("#refPreviewContainer").classList.add("hidden");
+  checkReady();
+});
+
+function showRefPreview(url) {
+  $("#refPreviewImg").src = url;
+  $("#refPreviewContainer").classList.remove("hidden");
+}
+
+// ══════════════════════════════════════════
+// ── ASIN 获取（支持多ASIN）──
+// ══════════════════════════════════════════
+$("#fetchBtn").addEventListener("click", async () => {
+  const asin = $("#asinInput").value.trim();
+  if (!asin) return;
+
+  const btn = $("#fetchBtn");
+  btn.disabled = true;
+  btn.classList.add("loading");
+  showStatus($("#fetchStatus"), "info", "正在获取 A+ 图片，预计 1-2 分钟...");
+
+  try {
+    const resp = await fetch("/api/fetch-aplus", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ asin }),
+    });
+    const data = await resp.json();
+    if (!resp.ok) { showStatus($("#fetchStatus"), "error", data.error || "获取失败"); return; }
+
+    referenceUrl = data.image_url;
+    metaUrl = data.meta_url || null;
+    referenceFiles = [];  // 清空直接上传的
+    $("#refPreviews").innerHTML = "";
+    showRefPreview(data.image_url);
+    const info = data.asin_count > 1
+      ? `成功！${data.asin_count} 个ASIN，共 ${data.aplus_count} 张A+图已拼接 (${data.width}x${data.height}, ${data.layout})`
+      : `成功！${data.aplus_count} 张 A+ 图已拼接 (${data.width}x${data.height})`;
+    showStatus($("#fetchStatus"), "success", info);
+    checkReady();
+  } catch (e) {
+    showStatus($("#fetchStatus"), "error", "请求失败: " + e.message);
+  } finally {
+    btn.disabled = false;
+    btn.classList.remove("loading");
+  }
+});
+
+// ══════════════════════════════════════════
+// ── 竞品搜索 ──
+// ══════════════════════════════════════════
+$("#searchBtn").addEventListener("click", async () => {
+  const keyword = $("#searchKeyword").value.trim();
+  if (!keyword) return;
+
+  const btn = $("#searchBtn");
+  btn.disabled = true;
+  btn.classList.add("loading");
+  showStatus($("#searchStatus"), "info", "正在搜索竞品，预计 1-3 分钟...");
+  $("#searchResults").classList.add("hidden");
+
+  try {
+    const resp = await fetch("/api/search-competitors", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ keyword }),
+    });
+    const data = await resp.json();
+    if (!resp.ok) { showStatus($("#searchStatus"), "error", data.error || "搜索失败"); return; }
+
+    const container = $("#searchResults");
+    container.innerHTML = "";
+
+    if (data.products && data.products.length > 0) {
+      showStatus($("#searchStatus"), "success", `找到 ${data.products.length} 个竞品`);
+      data.products.forEach((p) => {
+        const asin = p.asin || p.ASIN || p.Asin || "";
+        const title = p.title || p.Title || p.productTitle || JSON.stringify(p).slice(0, 80);
+        const item = document.createElement("div");
+        item.className = "search-item";
+        item.innerHTML = `
+          <div class="search-item-info">
+            <strong>${asin}</strong>
+            <span class="search-item-title">${title.slice(0, 60)}</span>
+          </div>
+          <button class="btn btn-secondary btn-small" data-asin="${asin}">使用</button>
+        `;
+        item.querySelector("button").addEventListener("click", () => {
+          $("#asinInput").value = asin;
+          // 切换到ASIN tab并触发获取
+          $$(".tab").forEach((t) => t.classList.remove("active"));
+          $$(".tab-panel").forEach((p) => p.classList.remove("active"));
+          document.querySelector('[data-tab="asin"]').classList.add("active");
+          $("#panel-asin").classList.add("active");
+          $("#fetchBtn").click();
+        });
+        container.appendChild(item);
+      });
+    } else if (data.raw_text) {
+      showStatus($("#searchStatus"), "success", "搜索完成（文本结果）");
+      const pre = document.createElement("pre");
+      pre.className = "search-raw";
+      pre.textContent = data.raw_text.slice(0, 2000);
+      container.appendChild(pre);
+    } else {
+      showStatus($("#searchStatus"), "info", "未找到竞品，请尝试其他关键词");
+    }
+    container.classList.remove("hidden");
+  } catch (e) {
+    showStatus($("#searchStatus"), "error", "请求失败: " + e.message);
+  } finally {
+    btn.disabled = false;
+    btn.classList.remove("loading");
+  }
+});
+
+// ══════════════════════════════════════════
+// ── 生成流程 ──
+// ══════════════════════════════════════════
+$("#generateBtn").addEventListener("click", async () => {
+  const genBtn = $("#generateBtn");
+  genBtn.disabled = true;
+
+  // 切换右侧面板状态
+  $("#emptyState").classList.add("hidden");
+  $("#resultSection").classList.add("hidden");
+  $("#promptSection").classList.add("hidden");
+  $("#splitSection").classList.add("hidden");
+  const logSection = $("#processLog");
+  logSection.classList.remove("hidden");
+  clearLog();
+
+  const startTime = Date.now();
+
+  // 读取参数
+  const similarity = document.querySelector('input[name="similarity"]:checked').value;
+  const resolution = document.querySelector('input[name="resolution"]:checked').value;
+
+  // Step 1: 准备数据
+  addLog("running", "准备图片数据...");
+  await sleep(300);
+
+  const formData = new FormData();
+  productFiles.forEach((f) => formData.append("product_images", f));
+
+  // 参考图来源
+  if (referenceFiles.length > 0) {
+    referenceFiles.forEach((f) => formData.append("reference_images", f));
+  } else if (referenceUrl) {
+    formData.append("reference_url", referenceUrl);
+    if (metaUrl) formData.append("meta_url", metaUrl);
+  }
+
+  formData.append("product_name", $("#productName").value.trim());
+  formData.append("selling_points", $("#sellingPoints").value.trim());
+  formData.append("similarity", similarity);
+  formData.append("resolution", resolution);
+
+  const refCount = referenceFiles.length > 0 ? referenceFiles.length + " 张参考图" : "参考版式图";
+  updateLastLog("done", `准备完成：${productFiles.length} 张商品图 + ${refCount} | 相似度:${similarity} 分辨率:${resolution}`);
+
+  // Step 2: 构建提示词
+  addLog("running", "构建生图提示词...");
+  setProgress(10);
+  await sleep(200);
+  updateLastLog("done", "提示词构建完成");
+
+  // Step 3: 调用 API
+  addLog("running", "调用 AI 生图模型中（预计 30-120 秒）...");
+  setProgress(20);
+
+  const progressTimer = startProgressSimulation(20);
+
+  try {
+    const resp = await fetch("/api/generate", { method: "POST", body: formData });
+    clearInterval(progressTimer);
+    const data = await resp.json();
+
+    if (!resp.ok) {
+      updateLastLog("error", "生成失败: " + (data.error || "未知错误"));
+      setProgress(0);
+      showError(data.error || "生成失败");
+      genBtn.disabled = false;
+      return;
+    }
+
+    const elapsed = ((Date.now() - startTime) / 1000).toFixed(1);
+    updateLastLog("done", `AI 生成完成 (${elapsed}s)`);
+    setProgress(90);
+
+    // Step 4: 显示提示词
+    addLog("done", "生图提示词已输出");
+    const promptSection = $("#promptSection");
+    promptSection.classList.remove("hidden");
+    $("#promptContent").textContent = data.prompt_used || "(提示词未返回)";
+
+    // Step 5: 展示结果
+    addLog("running", "加载对比结果...");
+    setProgress(95);
+    await sleep(300);
+
+    const resultSection = $("#resultSection");
+    resultSection.classList.remove("hidden");
+
+    // 参考图预览（优先用后端返回的拼接图URL）
+    if (data.reference_url) {
+      $("#resultRefImg").src = data.reference_url;
+    } else if (referenceUrl) {
+      $("#resultRefImg").src = referenceUrl;
+    } else if (referenceFiles.length > 0) {
+      $("#resultRefImg").src = URL.createObjectURL(referenceFiles[0]);
+    }
+    $("#resultGenImg").src = data.generated_url;
+    $("#downloadBtn").href = data.generated_url;
+
+    // Meta info
+    const simLabel = { low: "低", medium: "中", high: "高" }[data.similarity] || data.similarity;
+    $("#resultMeta").textContent = `模型: ${data.model} | 参考图: ${data.ref_size} | 相似度: ${simLabel} | 分辨率: ${data.resolution} | 耗时: ${elapsed}s`;
+
+    setupSyncScroll();
+
+    // Step 6: 展示切割结果 + 存储切分数据
+    const splitBtn = $("#splitDownloadBtn");
+    splitBtn._genUrl = data.generated_url;
+    splitBtn._metaUrl = data.meta_url || null;
+    // 同步更新全局 metaUrl，确保客户端切分 fallback 可用
+    if (data.meta_url) metaUrl = data.meta_url;
+    if (data.split_urls && data.split_urls.length > 0) {
+      addLog("done", `已切割为 ${data.split_urls.length} 张独立图片`);
+      splitBtn._splitUrls = data.split_urls;
+      const splitSection = $("#splitSection");
+      const splitGrid = $("#splitGrid");
+      splitGrid.innerHTML = "";
+      data.split_urls.forEach((url, i) => {
+        const card = document.createElement("div");
+        card.className = "split-card";
+        card.innerHTML = `
+          <img src="${url}" alt="切割图 ${i + 1}">
+          <div class="split-card-footer">
+            <span>#${i + 1}</span>
+            <a href="${url}" download class="btn btn-secondary btn-small">下载</a>
+          </div>
+        `;
+        splitGrid.appendChild(card);
+      });
+      splitSection.classList.remove("hidden");
+    } else {
+      splitBtn._splitUrls = [];
+    }
+
+    updateLastLog("done", "对比结果加载完成");
+    setProgress(100);
+
+    resultSection.scrollIntoView({ behavior: "smooth", block: "start" });
+
+  } catch (e) {
+    clearInterval(progressTimer);
+    updateLastLog("error", "请求失败: " + e.message);
+    showError("请求失败: " + e.message);
+  } finally {
+    genBtn.disabled = false;
+  }
+});
+
+// 重新生成
+$("#regenerateBtn").addEventListener("click", () => {
+  $("#resultSection").classList.add("hidden");
+  $("#splitSection").classList.add("hidden");
+  $("#generateBtn").click();
+});
+
+// ══════════════════════════════════════════
+// ── 切分下载 ZIP ──
+// ══════════════════════════════════════════
+
+/**
+ * 客户端按元数据切割图片（与 split_images.py 逻辑完全一致）
+ * 按照拼接时的 rows×cols 网格切割，每块尺寸 = 原始输入图尺寸，丢弃补位空白格
+ */
+async function splitByMeta(genImg, meta) {
+  const srcW = genImg.naturalWidth;
+  const srcH = genImg.naturalHeight;
+  const canvasW = meta.canvas_width;
+  const canvasH = meta.canvas_height;
+  const scaleX = srcW / canvasW;
+  const scaleY = srcH / canvasH;
+  const originalCount = meta.original_count || meta.cells.length;
+  const layout = meta.layout || "vertical";
+
+  const pieces = [];
+  for (const cell of meta.cells) {
+    if (cell.index >= originalCount) continue; // 跳过补位空白格
+
+    let cw, ch;
+    if (layout === "grid") {
+      cw = cell.cell_w || cell.w;
+      ch = cell.cell_h || cell.h;
+    } else {
+      cw = cell.w;
+      ch = cell.h;
+    }
+
+    const x = Math.round(cell.x * scaleX);
+    const y = Math.round(cell.y * scaleY);
+    const w = Math.round(cw * scaleX);
+    const h = Math.round(ch * scaleY);
+
+    const sc = document.createElement("canvas");
+    sc.width = w;
+    sc.height = h;
+    sc.getContext("2d").drawImage(genImg, x, y, w, h, 0, 0, w, h);
+
+    pieces.push({
+      name: `aplus_${String(cell.index + 1).padStart(2, "0")}.jpg`,
+      data: await canvasToBytes(sc),
+      w, h,
+    });
+  }
+  return pieces;
+}
+
+$("#splitDownloadBtn").addEventListener("click", async () => {
+  const btn = $("#splitDownloadBtn");
+  const serverUrls = btn._splitUrls || [];
+  const genUrl = btn._genUrl || $("#downloadBtn").href;
+  if (!genUrl) return;
+
+  btn.disabled = true;
+  btn.textContent = "打包中...";
+
+  try {
+    const files = [];
+
+    if (serverUrls.length > 0) {
+      // 方式A: 有后端切割结果，直接下载
+      const fullResp = await fetch(genUrl);
+      files.push({ name: "aplus_full.jpg", data: new Uint8Array(await fullResp.arrayBuffer()) });
+      for (let i = 0; i < serverUrls.length; i++) {
+        const resp = await fetch(serverUrls[i]);
+        files.push({ name: `aplus_${String(i + 1).padStart(2, "0")}.jpg`, data: new Uint8Array(await resp.arrayBuffer()) });
+      }
+    } else {
+      // 方式B: 客户端按元数据切割（与后端 split_images.py 逻辑一致）
+      const genImg = $("#resultGenImg");
+      if (!genImg.complete || !genImg.naturalWidth) {
+        await new Promise((r) => { genImg.onload = r; });
+      }
+
+      // 获取元数据
+      const currentMetaUrl = btn._metaUrl || metaUrl;
+      let meta = null;
+      if (currentMetaUrl) {
+        try {
+          const metaResp = await fetch(currentMetaUrl);
+          if (metaResp.ok) meta = await metaResp.json();
+        } catch (e) { /* 获取元数据失败，后面会提示 */ }
+      }
+
+      if (!meta) {
+        showError("无切割元数据，请使用多张参考图或通过ASIN获取参考图后再切分");
+        btn.disabled = false;
+        btn.textContent = "切分下载 ZIP";
+        return;
+      }
+
+      // 完整图
+      const fullCanvas = document.createElement("canvas");
+      fullCanvas.width = genImg.naturalWidth;
+      fullCanvas.height = genImg.naturalHeight;
+      fullCanvas.getContext("2d").drawImage(genImg, 0, 0);
+      files.push({ name: "aplus_full.jpg", data: await canvasToBytes(fullCanvas) });
+
+      // 按元数据切割
+      const pieces = await splitByMeta(genImg, meta);
+      for (const p of pieces) files.push(p);
+
+      // 显示切分预览
+      const splitSection = $("#splitSection");
+      const splitGrid = $("#splitGrid");
+      splitGrid.innerHTML = "";
+      pieces.forEach((p, i) => {
+        const card = document.createElement("div");
+        card.className = "split-card";
+        const img = document.createElement("img");
+        img.src = URL.createObjectURL(new Blob([p.data], { type: "image/jpeg" }));
+        const footer = document.createElement("div");
+        footer.className = "split-card-footer";
+        footer.innerHTML = `<span>#${i + 1} (${p.w}×${p.h})</span>`;
+        card.append(img, footer);
+        splitGrid.appendChild(card);
+      });
+      splitSection.classList.remove("hidden");
+    }
+
+    // 打包 ZIP
+    const zipBlob = createSimpleZip(files);
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(zipBlob);
+    a.download = "aplus_images.zip";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  } catch (e) {
+    showError("打包下载失败: " + e.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "切分下载 ZIP";
+  }
+});
+
+function canvasToBytes(canvas, quality = 0.95) {
+  return new Promise((resolve) => {
+    canvas.toBlob((blob) => {
+      blob.arrayBuffer().then((buf) => resolve(new Uint8Array(buf)));
+    }, "image/jpeg", quality);
+  });
+}
+
+function createSimpleZip(files) {
+  const enc = new TextEncoder();
+  const parts = [];
+  let offset = 0;
+  const chunks = [];
+
+  for (const file of files) {
+    const nameBytes = enc.encode(file.name);
+    const crc = crc32(file.data);
+    const lfh = new ArrayBuffer(30 + nameBytes.length);
+    const lv = new DataView(lfh);
+    lv.setUint32(0, 0x04034b50, true);
+    lv.setUint16(4, 20, true);
+    lv.setUint16(8, 0, true);
+    lv.setUint32(14, crc, true);
+    lv.setUint32(18, file.data.length, true);
+    lv.setUint32(22, file.data.length, true);
+    lv.setUint16(26, nameBytes.length, true);
+    new Uint8Array(lfh).set(nameBytes, 30);
+    chunks.push(new Uint8Array(lfh));
+    chunks.push(file.data);
+
+    const cdh = new ArrayBuffer(46 + nameBytes.length);
+    const cv = new DataView(cdh);
+    cv.setUint32(0, 0x02014b50, true);
+    cv.setUint16(4, 20, true);
+    cv.setUint16(6, 20, true);
+    cv.setUint32(16, crc, true);
+    cv.setUint32(20, file.data.length, true);
+    cv.setUint32(24, file.data.length, true);
+    cv.setUint16(28, nameBytes.length, true);
+    cv.setUint32(42, offset, true);
+    new Uint8Array(cdh).set(nameBytes, 46);
+    parts.push(new Uint8Array(cdh));
+
+    offset += 30 + nameBytes.length + file.data.length;
+  }
+
+  const cdOffset = offset;
+  let cdSize = 0;
+  for (const p of parts) { chunks.push(p); cdSize += p.length; }
+
+  const eocd = new ArrayBuffer(22);
+  const ev = new DataView(eocd);
+  ev.setUint32(0, 0x06054b50, true);
+  ev.setUint16(8, files.length, true);
+  ev.setUint16(10, files.length, true);
+  ev.setUint32(12, cdSize, true);
+  ev.setUint32(16, cdOffset, true);
+  chunks.push(new Uint8Array(eocd));
+
+  return new Blob(chunks, { type: "application/zip" });
+}
+
+const crcTable = (() => {
+  const t = new Uint32Array(256);
+  for (let i = 0; i < 256; i++) {
+    let c = i;
+    for (let j = 0; j < 8; j++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1;
+    t[i] = c;
+  }
+  return t;
+})();
+
+function crc32(data) {
+  let crc = 0xFFFFFFFF;
+  for (let i = 0; i < data.length; i++) crc = crcTable[(crc ^ data[i]) & 0xFF] ^ (crc >>> 8);
+  return (crc ^ 0xFFFFFFFF) >>> 0;
+}
+
+// ══════════════════════════════════════════
+// ── 工具函数 ──
+// ══════════════════════════════════════════
+
+// ── 日志系统 ──
+function clearLog() {
+  $("#logEntries").innerHTML = "";
+  setProgress(0);
+}
+
+function addLog(status, text) {
+  const el = $("#logEntries");
+  const icons = { pending: "\u25cb", running: "\u25cf", done: "\u2713", error: "\u2717" };
+  const entry = document.createElement("div");
+  entry.className = "log-entry";
+  entry.innerHTML = `
+    <span class="log-icon ${status}">${icons[status]}</span>
+    <span class="log-text">${text}</span>
+    <span class="log-time">${new Date().toLocaleTimeString("zh-CN", { hour12: false })}</span>
+  `;
+  el.appendChild(entry);
+  entry.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
+function updateLastLog(status, text) {
+  const entries = $$("#logEntries .log-entry");
+  if (entries.length === 0) return;
+  const last = entries[entries.length - 1];
+  const icons = { pending: "\u25cb", running: "\u25cf", done: "\u2713", error: "\u2717" };
+  last.querySelector(".log-icon").className = `log-icon ${status}`;
+  last.querySelector(".log-icon").textContent = icons[status];
+  last.querySelector(".log-text").textContent = text;
+}
+
+// ── 同步滚动 ──
+function setupSyncScroll() {
+  const refBox = $("#refBox");
+  const genBox = $("#genBox");
+  let syncing = false;
+  function sync(src, tgt) {
+    if (syncing) return;
+    syncing = true;
+    const r = src.scrollTop / (src.scrollHeight - src.clientHeight || 1);
+    tgt.scrollTop = r * (tgt.scrollHeight - tgt.clientHeight);
+    syncing = false;
+  }
+  refBox.addEventListener("scroll", () => sync(refBox, genBox));
+  genBox.addEventListener("scroll", () => sync(genBox, refBox));
+}
+
+// ── 进度模拟 ──
+function startProgressSimulation(start) {
+  let p = start;
+  return setInterval(() => {
+    if (p < 88) { p += Math.random() * 2.5; setProgress(p); }
+  }, 2500);
+}
+
+// ── Helpers ──
+function setProgress(pct) {
+  $("#progressFill").style.width = Math.min(pct, 100) + "%";
+}
+
+function showStatus(el, type, msg) {
+  el.className = `status-msg ${type}`;
+  el.textContent = msg;
+  el.classList.remove("hidden");
+}
+
+function showError(msg) {
+  $("#errorMsg").textContent = msg;
+  const toast = $("#errorToast");
+  toast.classList.remove("hidden");
+  setTimeout(() => toast.classList.add("hidden"), 8000);
+}
+
+function checkReady() {
+  const hasProduct = productFiles.length > 0;
+  const hasRef = referenceUrl || referenceFiles.length > 0;
+  $("#generateBtn").disabled = !(hasProduct && hasRef);
+}
+
+function sleep(ms) { return new Promise((r) => setTimeout(r, ms)); }
+
+// ── Toast ──
+$("#closeToast").addEventListener("click", () => $("#errorToast").classList.add("hidden"));
+
+  </script>
+</body>
+</html>

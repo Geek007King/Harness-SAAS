@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Etsy 爆款复刻工具 v2</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="top-bar">
+    <h1>Etsy 爆款复刻工具 <span class="version-badge">v2</span></h1>
+  </header>
+
+  <div class="layout">
+    <!-- ════ 左侧：输入面板 ════ -->
+    <aside class="panel-left">
+
+      <!-- 商品A白底图 -->
+      <section class="card">
+        <h2><span class="step-badge">1</span> 商品A 白底图 <span class="hint">1-6 张</span></h2>
+        <div class="upload-zone" id="productDropZone">
+          <input type="file" id="productInput" multiple accept="image/*" hidden>
+          <div class="upload-placeholder">
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
+            <p>拖拽或 <span class="link">点击上传</span></p>
+          </div>
+        </div>
+        <div class="preview-row" id="productPreviews"></div>
+      </section>
+
+      <!-- 参考Etsy 商品图版式 -->
+      <section class="card">
+        <h2><span class="step-badge">2</span> 参考 Listing商品图 版式 <span class="hint">最多 10 张</span></h2>
+        <div class="tab-bar">
+          <button class="tab active" data-tab="asin">输入 ListingID</button>
+          <button class="tab" data-tab="upload">直接上传</button>
+          <button class="tab" data-tab="search">搜索竞品</button>
+        </div>
+        <!-- ASIN 面板 -->
+        <div class="tab-panel active" id="panel-asin">
+          <div class="asin-row">
+            <input type="text" id="asinInput" placeholder="支持多个ListingID，用逗号分隔" spellcheck="false">
+            <button id="fetchBtn" class="btn btn-secondary">获取</button>
+          </div>
+          <p class="micro-hint">例如 1879194039 或 1879194039, 4423321121</p>
+          <div id="fetchStatus" class="status-msg hidden"></div>
+        </div>
+        <!-- 直接上传面板 -->
+        <div class="tab-panel" id="panel-upload">
+          <div class="upload-zone small" id="refDropZone">
+            <input type="file" id="refInput" multiple accept="image/*" hidden>
+            <div class="upload-placeholder">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
+              <p>拖拽或 <span class="link">点击上传</span>（最多10张）</p>
+            </div>
+          </div>
+          <div class="preview-row" id="refPreviews"></div>
+        </div>
+        <!-- 搜索竞品面板 -->
+        <div class="tab-panel" id="panel-search">
+          <div class="asin-row">
+            <input type="text" id="searchKeyword" placeholder="输入品类关键词（英文）" spellcheck="false">
+            <button id="searchBtn" class="btn btn-secondary">搜索</button>
+          </div>
+          <p class="micro-hint">例如 wireless bluetooth earbuds</p>
+          <div id="searchStatus" class="status-msg hidden"></div>
+          <div id="searchResults" class="search-results hidden"></div>
+        </div>
+        <!-- 参考图预览 -->
+        <div class="ref-preview-container hidden" id="refPreviewContainer">
+          <img id="refPreviewImg" alt="参考版式预览">
+          <button class="remove-btn" id="removeRef" title="移除">&times;</button>
+        </div>
+      </section>
+
+      <!-- 生成参数 -->
+      <section class="card">
+        <h2><span class="step-badge">3</span> 生成参数</h2>
+        <div class="param-row">
+          <div class="param-group">
+            <label>复刻相似度</label>
+            <div class="radio-group">
+              <label class="radio-label"><input type="radio" name="similarity" value="low"> <span>低</span></label>
+              <label class="radio-label"><input type="radio" name="similarity" value="medium"> <span>中</span></label>
+              <label class="radio-label"><input type="radio" name="similarity" value="high" checked> <span>高</span></label>
+            </div>
+            <p class="micro-hint">低=灵感参考 中=借鉴结构 高=精确复刻</p>
+          </div>
+          <div class="param-group">
+            <label>输出分辨率</label>
+            <div class="radio-group">
+              <label class="radio-label"><input type="radio" name="resolution" value="2K" checked> <span>2K</span></label>
+              <label class="radio-label"><input type="radio" name="resolution" value="4K"> <span>4K</span></label>
+            </div>
+            <p class="micro-hint">4K 更清晰但生成更慢</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 商品信息（选填） -->
+      <section class="card">
+        <h2 class="collapsible-header" id="optionalToggle">
+          <span class="step-badge">4</span> 商品信息 <span class="hint">选填</span>
+          <span class="chevron">&#9660;</span>
+        </h2>
+        <div class="collapsible-body hidden" id="optionalBody">
+          <div class="form-group">
+            <label for="productName">商品名称</label>
+            <input type="text" id="productName" placeholder="例如：Vintage Brown Leather Office Chair">
+          </div>
+          <div class="form-group">
+            <label for="sellingPoints">核心卖点</label>
+            <textarea id="sellingPoints" rows="3" placeholder="例如：人体工学设计，PU皮革，静音万向轮"></textarea>
+          </div>
+        </div>
+      </section>
+
+      <button id="generateBtn" class="btn btn-primary btn-large btn-block" disabled>开始生成</button>
+    </aside>
+
+    <!-- ════ 右侧：过程 & 结果 ════ -->
+    <main class="panel-right">
+
+      <!-- 空状态提示 -->
+      <div class="empty-state" id="emptyState">
+        <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#d1d5db" stroke-width="1">
+          <rect x="3" y="3" width="18" height="18" rx="2"/>
+          <circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/>
+        </svg>
+        <p>上传商品图和参考版式后，点击"开始生成"</p>
+        <p class="sub">生成过程和结果将在此处显示</p>
+      </div>
+
+      <!-- 过程日志 -->
+      <div class="process-log hidden" id="processLog">
+        <h3>生成过程</h3>
+        <div class="log-entries" id="logEntries"></div>
+        <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+      </div>
+
+      <!-- 提示词展示 -->
+      <div class="prompt-section hidden" id="promptSection">
+        <h3 class="collapsible-header" id="promptToggle">
+          生图提示词
+          <span class="chevron open">&#9660;</span>
+        </h3>
+        <pre class="prompt-content" id="promptContent"></pre>
+      </div>
+
+      <!-- 对比结果 -->
+      <div class="result-section hidden" id="resultSection">
+        <h3>结果对比</h3>
+        <div class="compare-wrapper">
+          <div class="compare-col">
+            <div class="compare-label">原版 Listing商品图 参考</div>
+            <div class="compare-img-box" id="refBox">
+              <img id="resultRefImg" alt="原版参考">
+            </div>
+          </div>
+          <div class="compare-divider"></div>
+          <div class="compare-col">
+            <div class="compare-label">AI 生成 Listing商品图</div>
+            <div class="compare-img-box" id="genBox">
+              <img id="resultGenImg" alt="生成结果">
+            </div>
+          </div>
+        </div>
+        <div class="result-meta" id="resultMeta"></div>
+        <div class="result-actions">
+          <a id="downloadBtn" class="btn btn-primary" download="generated_aplus.jpg">下载完整图</a>
+          <button id="splitDownloadBtn" class="btn btn-primary">切分下载 ZIP</button>
+          <button id="regenerateBtn" class="btn btn-secondary">重新生成</button>
+        </div>
+      </div>
+
+      <!-- 切割结果 -->
+      <div class="split-section hidden" id="splitSection">
+        <h3>切割后的独立图片</h3>
+        <div class="split-grid" id="splitGrid"></div>
+      </div>
+    </main>
+  </div>
+
+  <!-- 错误提示 -->
+  <div class="error-toast hidden" id="errorToast">
+    <span id="errorMsg"></span>
+    <button class="close-toast" id="closeToast">&times;</button>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
